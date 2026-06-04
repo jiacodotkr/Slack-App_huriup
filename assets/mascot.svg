@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- 배경 -->
+  <rect width="512" height="512" fill="#FFFDE7"/>
+
+  <!-- 상단 폭발 말풍선 -->
+  <polygon points="
+    256,14  267,42  294,28  290,57  318,50  307,76
+    336,76  318,98  346,105 321,120 344,133 315,141
+    330,158 300,158 305,178 277,170 272,192 256,178
+    240,192 235,170 207,178 212,158 182,158 197,141
+    168,133 191,120 166,105 194,98 176,76 205,76
+    194,50  222,57  218,28  245,42
+  " fill="#FFE500" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="256" y="118" text-anchor="middle"
+    font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+    font-size="38" font-weight="900" fill="#1A1A1A">허리 업!</text>
+
+  <!-- 별 장식들 -->
+  <!-- 주황 별 (오른쪽 위) -->
+  <polygon points="365,155 370,170 386,170 374,179 379,194 365,185 351,194 356,179 344,170 360,170"
+    fill="#FF8C00"/>
+  <!-- 파랑 별 (왼쪽) -->
+  <polygon points="72,310 76,322 89,322 79,330 83,342 72,334 61,342 65,330 55,322 68,322"
+    fill="#4FC3F7"/>
+  <!-- 핑크 별 (오른쪽 아래) -->
+  <polygon points="420,370 424,382 437,382 427,390 431,402 420,394 409,402 413,390 403,382 416,382"
+    fill="#F48FB1"/>
+
+  <!-- 곰 귀 -->
+  <circle cx="118" cy="224" r="40" fill="#7BBFDC" stroke="#333" stroke-width="4"/>
+  <circle cx="245" cy="215" r="40" fill="#7BBFDC" stroke="#333" stroke-width="4"/>
+  <circle cx="118" cy="226" r="24" fill="#A8D8EA"/>
+  <circle cx="245" cy="217" r="24" fill="#A8D8EA"/>
+
+  <!-- 곰 몸통 -->
+  <circle cx="182" cy="330" r="122" fill="#7BBFDC" stroke="#333" stroke-width="4"/>
+
+  <!-- 눈 -->
+  <ellipse cx="150" cy="305" rx="13" ry="15" fill="#222"/>
+  <ellipse cx="210" cy="299" rx="13" ry="15" fill="#222"/>
+  <circle cx="155" cy="299" r="4.5" fill="white"/>
+  <circle cx="215" cy="293" r="4.5" fill="white"/>
+
+  <!-- 코 -->
+  <ellipse cx="182" cy="328" rx="10" ry="7" fill="#5A9FBF"/>
+
+  <!-- 입 (걱정스러운 표정) -->
+  <path d="M167 344 Q182 355 197 344" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- 발 (귀여운 동글동글) -->
+  <ellipse cx="138" cy="435" rx="34" ry="20" fill="#7BBFDC" stroke="#333" stroke-width="3.5"/>
+  <ellipse cx="226" cy="440" rx="34" ry="20" fill="#7BBFDC" stroke="#333" stroke-width="3.5"/>
+
+  <!-- 말풍선 -->
+  <rect x="290" y="248" width="192" height="122" rx="22" fill="white" stroke="#333" stroke-width="4"/>
+  <!-- 말풍선 꼬리 -->
+  <polygon points="290,290 248,322 294,330" fill="white"/>
+  <path d="M290,290 L248,322 L294,330" stroke="#333" stroke-width="4" fill="none" stroke-linejoin="round"/>
+
+  <!-- 말풍선 텍스트 -->
+  <text x="386" y="295"
+    text-anchor="middle"
+    font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+    font-size="28" font-weight="800" fill="#1A1A1A">허리수술</text>
+  <text x="386" y="340"
+    text-anchor="middle"
+    font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+    font-size="28" font-weight="900" fill="#E53935">이천만원</text>
+
+  <!-- 하단 명심 텍스트 -->
+  <text x="256" y="490"
+    text-anchor="middle"
+    font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+    font-size="32" font-weight="900" fill="#555">명심! ★</text>
+</svg>
