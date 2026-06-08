@@ -8,11 +8,18 @@ function registerCommands(app) {
     await ack();
 
     const args = command.text.trim().split(/\s+/);
-    const action = args[0]?.toLowerCase();
+    let action = args[0]?.toLowerCase();
     const userId = command.user_id;
 
+    // "/huriup 15" 형태 처리 — 숫자만 오면 start로 취급
+    let directMinutes = null;
+    if (action && !isNaN(parseInt(action))) {
+      directMinutes = parseInt(action);
+      action = 'start';
+    }
+
     if (!action || action === 'start') {
-      const minutes = parseInt(args[1]) || 30;
+      const minutes = directMinutes ?? (parseInt(args[1]) || 30);
 
       if (isNaN(minutes) || minutes < 1 || minutes > 480) {
         await respond('⚠️ 알림 간격은 1~480분 사이로 입력해주세요.\n사용법: `/huriup start 30`');
