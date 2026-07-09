@@ -15,4 +15,18 @@ function getRandomMessage() {
   return messages[Math.floor(Math.random() * messages.length)];
 }
 
-module.exports = { getRandomMessage };
+// 개인 알림(remind) 문구 — label에 어떤 내용이 와도 자연스러워야 함
+const reminderTemplates = [
+  (label) => `💙 후리: "*${label}* 시간이에요! 나만 믿고 잊고 있었죠? 😤"`,
+  (label) => `⏰ 딩동딩동~ *${label}* 할 시간! 후리가 콕 찔러드려요 🦴`,
+  (label) => `🔔 알림: *${label}* 잊었을 가능성 99%... 지금 바로 고고!`,
+  (label) => `🌟 후리: "*${label}*! 지금 하면 3초 컷, 미루면 야근 컷!"`,
+  (label) => `🥺 후리가 조심스럽게... *${label}* 시간이라고 말해봐요...`,
+];
+
+function getRandomReminderMessage(label) {
+  const template = reminderTemplates[Math.floor(Math.random() * reminderTemplates.length)];
+  return template(label);
+}
+
+module.exports = { getRandomMessage, getRandomReminderMessage };

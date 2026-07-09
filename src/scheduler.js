@@ -1,4 +1,3 @@
-const cron = require('node-cron');
 const { getRandomMessage } = require('./messages');
 const { loadJobs, saveJob, removeJob } = require('./store');
 
@@ -14,31 +13,33 @@ function isWorkHours() {
   return day >= 1 && day <= 5 && hour >= WORK_START && hour < WORK_END;
 }
 
-// userId -> { task, intervalMinutes }
+// userId -> { timer, intervalMinutes }
 const userJobs = new Map();
 
 function startReminder(client, userId, intervalMinutes) {
   stopReminder(userId);
 
-  const cronExpr = `*/${intervalMinutes} * * * *`;
-
-  const task = cron.schedule(cronExpr, async () => {
+  const timer = setInterval(async () => {
     if (!isWorkHours()) return;
-    const msg = getRandomMessage();
-    await client.chat.postMessage({
-      channel: userId,
-      text: msg.text,
-    });
-  });
+    try {
+      const msg = getRandomMessage();
+      await client.chat.postMessage({
+        channel: userId,
+        text: msg.text,
+      });
+    } catch (err) {
+      console.error(`허리 알림 전송 실패 (${userId}):`, err.message);
+    }
+  }, intervalMinutes * 60 * 1000);
 
-  userJobs.set(userId, { task, intervalMinutes });
+  userJobs.set(userId, { timer, intervalMinutes });
   saveJob(userId, intervalMinutes);
 }
 
 function stopReminder(userId) {
   const existing = userJobs.get(userId);
   if (existing) {
-    existing.task.destroy();
+    clearInterval(existing.timer);
     userJobs.delete(userId);
   }
   removeJob(userId);
