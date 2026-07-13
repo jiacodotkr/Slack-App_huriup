@@ -13,13 +13,18 @@ function isWorkHours() {
   return day >= 1 && day <= 5 && hour >= WORK_START && hour < WORK_END;
 }
 
-// userId -> { timer, intervalMinutes }
+// userId -> { timer, intervalMinutes, stopped }
 const userJobs = new Map();
 
 function startReminder(client, userId, intervalMinutes) {
   stopReminder(userId);
 
-  const timer = setInterval(async () => {
+  const intervalMs = intervalMinutes * 60 * 1000;
+  // 60의 약수 간격(5,10,15,30분 등)은 정각 기준(:00/:30 등)으로 정렬해 발송
+  const aligned = 60 % intervalMinutes === 0;
+  const job = { timer: null, intervalMinutes, stopped: false };
+
+  const send = async () => {
     if (!isWorkHours()) return;
     try {
       const msg = getRandomMessage();
@@ -30,16 +35,28 @@ function startReminder(client, userId, intervalMinutes) {
     } catch (err) {
       console.error(`허리 알림 전송 실패 (${userId}):`, err.message);
     }
-  }, intervalMinutes * 60 * 1000);
+  };
 
-  userJobs.set(userId, { timer, intervalMinutes });
+  const nextDelay = () =>
+    aligned ? intervalMs - (Date.now() % intervalMs) : intervalMs;
+
+  const scheduleNext = () => {
+    job.timer = setTimeout(async () => {
+      await send();
+      if (!job.stopped) scheduleNext();
+    }, nextDelay());
+  };
+  scheduleNext();
+
+  userJobs.set(userId, job);
   saveJob(userId, intervalMinutes);
 }
 
 function stopReminder(userId) {
   const existing = userJobs.get(userId);
   if (existing) {
-    clearInterval(existing.timer);
+    existing.stopped = true;
+    clearTimeout(existing.timer);
     userJobs.delete(userId);
   }
   removeJob(userId);
