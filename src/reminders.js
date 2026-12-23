@@ -1,9 +1,8 @@
 const cron = require('node-cron');
-const fs = require('fs');
-const path = require('path');
 const { getRandomReminderMessage } = require('./messages');
+const store = require('./store');
+const { isHoliday, todayKST } = require('./holidays');
 
-const DATA_PATH = path.join(__dirname, '../data/reminders.json');
 const MAX_PER_USER = 10;
 
 // 요일: cron 기준 숫자 (0=일 ~ 6=토), 기본값은 평일
@@ -12,14 +11,6 @@ const WEEKDAYS = [1, 2, 3, 4, 5];
 // userId -> [{ time, label, days, task }]
 const userReminders = new Map();
 
-function loadAll() {
-  try {
-    return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
-  } catch {
-    return {};
-  }
-}
-
 function persist() {
   const data = {};
   for (const [userId, list] of userReminders) {
@@ -27,13 +18,15 @@ function persist() {
       data[userId] = list.map(({ time, label, days }) => ({ time, label, days }));
     }
   }
-  fs.mkdirSync(path.dirname(DATA_PATH), { recursive: true });
-  fs.writeFileSync(DATA_PATH, JSON.stringify(data));
+  store.save('reminders', data);
 }
 
 function scheduleTask(client, userId, time, label, days) {
   const [hour, minute] = time.split(':').map(Number);
+  // 주말을 포함하지 않는 알림(평일·월수금 등)은 공휴일에 쉰다. 주말 포함(매일 등)은 공휴일에도 보낸다.
+  const skipOnHoliday = !days.includes(0) && !days.includes(6);
   return cron.schedule(`${minute} ${hour} * * ${days.join(',')}`, async () => {
+    if (skipOnHoliday && isHoliday(todayKST())) return;
     try {
       await client.chat.postMessage({
         channel: userId,
@@ -77,8 +70,8 @@ function deleteReminder(userId, index) {
   return true;
 }
 
-function restorePersonalReminders(client) {
-  const data = loadAll();
+async function restorePersonalReminders(client) {
+  const data = await store.load('reminders');
   let count = 0;
   for (const [userId, items] of Object.entries(data)) {
     const list = [];
