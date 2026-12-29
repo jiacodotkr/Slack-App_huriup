@@ -23,10 +23,10 @@ function persist() {
 
 function scheduleTask(client, userId, time, label, days) {
   const [hour, minute] = time.split(':').map(Number);
-  // 주말을 포함하지 않는 알림(평일·월수금 등)은 공휴일에 쉰다. 주말 포함(매일 등)은 공휴일에도 보낸다.
-  const skipOnHoliday = !days.includes(0) && !days.includes(6);
+  // 개인 알림도 주말·공휴일에는 보내지 않는다 (예전에 주말 요일로 등록된 알림 포함)
   return cron.schedule(`${minute} ${hour} * * ${days.join(',')}`, async () => {
-    if (skipOnHoliday && isHoliday(todayKST())) return;
+    const wd = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCDay();
+    if (wd === 0 || wd === 6 || isHoliday(todayKST())) return;
     try {
       await client.chat.postMessage({
         channel: userId,

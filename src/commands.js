@@ -6,17 +6,19 @@ const DAY_NUM = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 };
 const DAY_ORDER = ['월', '화', '수', '목', '금', '토', '일'];
 
 // '평일' | '매일' | '월수금' 같은 요일 토큰 -> cron 숫자 배열 (아니면 null)
+// 주말(토·일)에는 알림을 보내지 않으므로 '매일'도 평일로, 토·일은 빼고 저장한다
 function parseDays(token) {
-  if (token === '평일') return WEEKDAYS;
-  if (token === '매일') return [0, 1, 2, 3, 4, 5, 6];
+  if (token === '평일' || token === '매일') return WEEKDAYS;
   if (/^[월화수목금토일]+$/.test(token)) {
-    return [...new Set([...token].map((ch) => DAY_NUM[ch]))].sort((a, b) => a - b);
+    return [...new Set([...token].map((ch) => DAY_NUM[ch]))]
+      .filter((d) => d !== 0 && d !== 6)
+      .sort((a, b) => a - b);
   }
   return null;
 }
 
 function formatDays(days) {
-  if (days.length === 7) return '매일';
+  days = days.filter((d) => d !== 0 && d !== 6);
   if (days.length === 5 && WEEKDAYS.every((d) => days.includes(d))) return '평일';
   return DAY_ORDER.filter((ch) => days.includes(DAY_NUM[ch])).join('');
 }
@@ -90,6 +92,10 @@ function registerCommands(app) {
       let days = WEEKDAYS;
       const parsedDays = parseDays(rest[0] || '');
       if (parsedDays) {
+        if (parsedDays.length === 0) {
+          await respond('⚠️ 주말(토·일)과 공휴일에는 알림이 가지 않아요. 월~금 중에서 골라주세요!\n예: `/huriup remind 월수금 14:00 약 먹기`');
+          return;
+        }
         days = parsedDays;
         rest = rest.slice(1);
       }
@@ -101,7 +107,7 @@ function registerCommands(app) {
           '*개인 알림 사용법* ⏰\n' +
           '• `/huriup remind 14:00 약 먹기` — 평일 14:00에 DM 알림\n' +
           '• `/huriup remind 월수금 14:00 약 먹기` — 원하는 요일만\n' +
-          '• `/huriup remind 매일 09:00 물 마시기` — 주말 포함\n' +
+          '• 주말·공휴일에는 알림이 가지 않아요\n' +
           '• `/huriup remind list` — 내 알림 목록\n' +
           '• `/huriup remind delete 번호` — 알림 삭제'
         );
@@ -133,7 +139,7 @@ function registerCommands(app) {
       '• `/huriup start [분]` — 알림 시작 (기본: 30분)\n' +
       '• `/huriup stop` — 알림 중지\n' +
       '• `/huriup status` — 현재 상태 확인\n' +
-      '• `/huriup remind [요일] 14:00 약 먹기` — 개인 알림 (기본: 평일, 예: 월수금)\n' +
+      '• `/huriup remind [요일] 14:00 약 먹기` — 개인 알림 (기본: 평일, 예: 월수금 / 주말·공휴일 제외)\n' +
       '• `/huriup remind list` / `remind delete 번호` — 개인 알림 관리'
     );
   });
